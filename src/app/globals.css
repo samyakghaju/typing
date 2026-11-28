@@ -1,0 +1,180 @@
+@import "tailwindcss";
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/jetbrains-mono";
+
+/*
+ * Direction (unslop pass, design method by @heydamir — CC BY 4.0)
+ * Product: a typing test for short, focused practice sessions
+ * Character: warm, tactile, unhurried
+ * World: a wooden desk by a window in the evening — keyboard, paper, a mug
+ * Moments: the line of words while typing; the speed chart on results
+ * Signature: keycaps (shortcuts, the restart key)
+ */
+
+/* Day: warm "paper" ramp */
+:root {
+  --page: #f7f4ee;
+  --card: #fdfbf7;
+  --raised: #efe9df;
+  --text-1: #1f1b16; /* primary */
+  --text-2: #5e554a; /* secondary */
+  --text-3: #7b7266; /* muted */
+  --untyped: #aca394; /* letters not typed yet */
+  --hairline: rgba(31, 27, 22, 0.08);
+  --keycap-edge: rgba(31, 27, 22, 0.16);
+  --accent: #c2410c; /* ember, white text passes 4.5:1 */
+  --accent-ink: #ffffff;
+  --negative: #dc2626;
+  --negative-soft: rgba(220, 38, 38, 0.55);
+  --shadow-float: 0 8px 24px rgba(31, 27, 22, 0.06), 0 1px 2px rgba(31, 27, 22, 0.05);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Night: same ramp, dark */
+:root.night {
+  --page: #161513;
+  --card: #1c1a18;
+  --raised: #262421;
+  --text-1: #efe9de;
+  --text-2: #aaa398;
+  --text-3: #8a847a;
+  --untyped: #5f5a52;
+  --hairline: rgba(239, 233, 222, 0.08);
+  --keycap-edge: rgba(239, 233, 222, 0.14);
+  --accent: #f0873a;
+  --accent-ink: #1c1a18;
+  --negative: #e5484d;
+  --negative-soft: rgba(229, 72, 77, 0.55);
+  --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-raised: var(--raised);
+  --color-text-1: var(--text-1);
+  --color-text-2: var(--text-2);
+  --color-text-3: var(--text-3);
+  --color-hairline: var(--hairline);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-negative: var(--negative);
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Instrument Sans Variable", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono Variable", Menlo, monospace;
+  --ease-out: var(--ease);
+  --breakpoint-xs: 26rem;
+}
+
+html {
+  overflow-y: scroll;
+  scrollbar-width: thin;
+  scrollbar-color: var(--text-3) transparent;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-1);
+  background: var(--page);
+  transition: background-color 300ms var(--ease), color 300ms var(--ease);
+}
+
+::selection { background: var(--accent); color: var(--accent-ink); }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+.content-grid {
+  --padding-inline: 32px;
+  --content-max-width: 1200px;
+  display: grid;
+  grid-template-columns:
+    [full-width-start] minmax(var(--padding-inline), 1fr)
+    [content-start] min(100% - var(--padding-inline) * 2, var(--content-max-width))
+    [content-end] minmax(var(--padding-inline), 1fr) [full-width-end];
+}
+.content-grid > * { grid-column: content; }
+@media (max-width: 639px) { .content-grid { --padding-inline: 12px; } }
+
+/* signature: keycaps */
+.keycap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  color: var(--text-2);
+  background: var(--card);
+  border: 1px solid var(--keycap-edge);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+}
+
+/* ---------- moment 1: the line of words ---------- */
+#words {
+  user-select: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  width: 100%;
+  padding-bottom: 8px;
+  font-family: var(--font-mono);
+  font-feature-settings: "calt" 0, "liga" 0;
+  transition: opacity 300ms var(--ease), filter 300ms var(--ease);
+}
+#words.blurred { opacity: 0.4; filter: blur(4px); }
+.word {
+  position: relative;
+  margin: 0.25em 0.3em;
+  line-height: 1em;
+  border-bottom: 2px solid transparent;
+}
+.word .letter { display: inline-block; color: var(--untyped); transition: color 120ms var(--ease); }
+.word .letter.correct { color: var(--text-1); }
+.word .letter.incorrect { color: var(--negative); }
+.word .letter.incorrect.extra { color: var(--negative-soft); }
+.word.error { border-bottom-color: var(--negative); }
+
+#caret {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2px;
+  height: 1.15em;
+  background: var(--accent);
+  border-radius: 2px;
+  transition: transform 100ms var(--ease);
+  pointer-events: none;
+  will-change: transform;
+}
+#caret.flashing { animation: caretBlink 1s steps(1, end) infinite; }
+@keyframes caretBlink { 50% { opacity: 0; } }
+
+/* the one entrance on load: short fade and rise */
+@keyframes enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.enter { animation: enter 400ms var(--ease) both; }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+.fade { animation: fade 160ms var(--ease) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .enter, .fade { animation: none; }
+  #caret { transition: none; }
+}
+
+/* Race cars: a tiny engine shake while a car is moving */
+@keyframes carHum {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 0.8px; }
+}
+.car-moving { animation: carHum 0.12s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .car-moving { animation: none; } }
