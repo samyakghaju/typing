@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Moon, Sun, Volume2, VolumeX } from "lucide-react";
+import { ArrowUpRight, Monitor, Moon, Sun, Volume2, VolumeX } from "lucide-react";
+import type { Theme } from "@/hooks/use-prefs";
 
 export const BRAND = "samyaktypes";
 
@@ -40,18 +41,18 @@ const barBtn =
 /** macOS-style menu bar: name on the left, the controls that work on the right */
 export function MenuBar({
   sound,
-  night,
+  theme,
   onSound,
-  onNight,
+  onTheme,
   onHome,
   dimmed,
   active = "type",
 }: {
   active?: "type" | "race";
   sound: boolean;
-  night: boolean;
+  theme: Theme;
   onSound: () => void;
-  onNight: () => void;
+  onTheme: (t: Theme) => void;
   onHome: () => void;
   dimmed: boolean;
 }) {
@@ -78,9 +79,30 @@ export function MenuBar({
       <button type="button" onClick={onSound} className={barBtn} aria-label={sound ? "Mute key sounds" : "Turn on key sounds"} title={sound ? "Mute key sounds" : "Turn on key sounds"}>
         {sound ? <Volume2 size={16} strokeWidth={1.5} /> : <VolumeX size={16} strokeWidth={1.5} />}
       </button>
-      <button type="button" onClick={onNight} className={barBtn} aria-label={night ? "Day theme" : "Night theme"} title={night ? "Day theme" : "Night theme"}>
-        {night ? <Sun size={16} strokeWidth={1.5} /> : <Moon size={16} strokeWidth={1.5} />}
-      </button>
+      <div role="radiogroup" aria-label="Theme" className="flex h-6 items-center gap-0.5 rounded-lg bg-raised p-0.5">
+        {(
+          [
+            ["light", Sun, "Light"],
+            ["system", Monitor, "Match my device"],
+            ["dark", Moon, "Dark"],
+          ] as const
+        ).map(([value, Icon, label]) => (
+          <button
+            key={value}
+            type="button"
+            role="radio"
+            aria-checked={theme === value}
+            aria-label={label}
+            title={label}
+            onClick={() => onTheme(value)}
+            className={`flex h-5 w-7 items-center justify-center rounded-md transition-[background-color,color,box-shadow] duration-150 ease-out ${
+              theme === value ? "bg-card text-text-1 shadow-[0_1px_2px_rgba(0,0,0,0.18)]" : "text-text-3 hover:text-text-1"
+            }`}
+          >
+            <Icon size={14} strokeWidth={1.75} />
+          </button>
+        ))}
+      </div>
       <span className="pl-2">
         <Clock />
       </span>

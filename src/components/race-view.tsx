@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, Copy, Flag, LogOut, Play } from "lucide-react";
 import { Car } from "@/components/car";
+import { CapsLockNotice } from "@/components/caps-lock-notice";
 import { RaceTrack } from "@/components/race-track";
+import { useCapsLock } from "@/hooks/use-caps-lock";
 import { generateWords } from "@/lib/words";
 import type { useRace } from "@/hooks/use-race";
 
@@ -139,6 +141,7 @@ function RaceText({ text, typed }: { text: string; typed: string }) {
 /* ---------- 2-4. lobby, race, results ---------- */
 function Room({ race, playKey }: { race: Race; playKey: (k: "key" | "space" | "back") => void }) {
   const { room, youId, text, goAt } = race;
+  const caps = useCapsLock();
   const [copied, setCopied] = useState(false);
   const [typed, setTyped] = useState("");
   const [now, setNow] = useState(0);
@@ -287,7 +290,7 @@ function Room({ race, playKey }: { race: Race; playKey: (k: "key" | "space" | "b
       {(phase === "countdown" || phase === "racing") && text && (
         <div className="flex flex-col gap-3">
           <div className="flex items-baseline justify-between text-xs text-text-2">
-            <span>{me && me.place > 0 ? `You finished #${me.place}` : "Type the text below"}</span>
+            {caps ? <CapsLockNotice /> : <span>{me && me.place > 0 ? `You finished #${me.place}` : "Type the text below"}</span>}
             <span className="font-mono text-accent tabular-nums">{me?.wpm ?? 0} wpm</span>
           </div>
           <RaceText text={text} typed={typed} />

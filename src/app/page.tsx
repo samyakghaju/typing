@@ -152,9 +152,9 @@ export default function Home() {
     <>
       <MenuBar
         sound={prefs.sound}
-        night={prefs.night}
+        theme={prefs.theme}
         onSound={() => setPrefs({ sound: !prefs.sound })}
-        onNight={() => setPrefs({ night: !prefs.night })}
+        onTheme={(theme) => setPrefs({ theme })}
         onHome={() => restart()}
         dimmed={dimmed}
       />

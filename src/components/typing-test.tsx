@@ -2,6 +2,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Globe, MousePointerClick, RotateCcw } from "lucide-react";
+import { CapsLockNotice } from "@/components/caps-lock-notice";
+import { useCapsLock } from "@/hooks/use-caps-lock";
 import type { TestConfig } from "@/types/test";
 
 /**
@@ -35,6 +37,7 @@ export function TypingTest({
   inputRef: React.RefObject<HTMLTextAreaElement | null>;
   onMobileInput: (e: React.FormEvent<HTMLTextAreaElement>) => void;
 }) {
+  const caps = useCapsLock();
   const wrapperRef = useRef<HTMLDivElement>(null);
   const wordsRef = useRef<HTMLDivElement>(null);
   const [caret, setCaret] = useState({ left: 0, top: 0 });
@@ -113,7 +116,8 @@ export function TypingTest({
     <div id="typingTest" className="relative flex flex-col text-[24px] leading-[1.25] sm:text-[28px] lg:text-[32px]">
       {/* language / live counter row — same slot, swaps on start */}
       <div className="relative flex h-9 items-center justify-center">
-        <div className={`flex justify-center transition-opacity duration-300 ease-out ${started ? "pointer-events-none opacity-0" : ""}`}>
+        {caps && <CapsLockNotice className="absolute left-1/2 -translate-x-1/2" />}
+        <div className={`flex justify-center transition-opacity duration-300 ease-out ${started || caps ? "pointer-events-none opacity-0" : ""}`}>
           <span className="flex h-8 items-center gap-2 px-3 text-[13px] text-text-2">
             <Globe size={16} strokeWidth={1.5} className="text-text-3" />
             English
