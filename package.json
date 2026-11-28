@@ -2,7 +2,7 @@
   "name": "samyaktypes",
   "version": "1.0.0",
   "private": true,
-  "description": "Monkeytype-style typing test (Next.js)",
+  "description": "A cozy typing test with a multiplayer car race (Next.js)",
   "license": "MIT",
   "engines": {
     "node": ">=20"

@@ -7,8 +7,9 @@ const favicon =
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect x="1" y="1.5" width="14" height="13" rx="3.5" fill="#c2410c"/><rect x="3.5" y="3.5" width="9" height="7" rx="2" fill="#fdfbf7"/><rect x="5.5" y="8" width="5" height="1.25" rx="0.6" fill="#c2410c"/></svg>',
   );
 
-const TITLE = "samyaktypes — typing practice";
-const DESCRIPTION = "A cozy typing test with a multiplayer car race. Test your speed, then challenge your friends.";
+const TITLE = "samyaktypes — multiplayer typing race";
+const DESCRIPTION =
+  "A multiplayer typing race game: race your friends as real cars, or practice solo with a cozy typing test.";
 
 export const metadata: Metadata = {
   // absolute base so the share image resolves; Render sets RENDER_EXTERNAL_URL, or set NEXT_PUBLIC_SITE_URL
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   openGraph: {
     type: "website",
+    url: "/",
     siteName: "samyaktypes",
     title: TITLE,
     description: DESCRIPTION,

@@ -37,7 +37,7 @@ export default function Home() {
     [reset, focusInput],
   );
 
-  // global keyboard handling (mirrors monkeytype shortcuts)
+  // global keyboard handling (tab+enter / esc restart, shift+enter finishes zen)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Tab") {
@@ -111,7 +111,7 @@ export default function Home() {
     e.currentTarget.value = "";
   };
 
-  // mouse movement brings the dimmed UI back, like monkeytype
+  // mouse movement brings the dimmed UI back
   const [mouseMoved, setMouseMoved] = useState(false);
   useEffect(() => {
     if (!typing) return;

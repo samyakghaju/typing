@@ -24,7 +24,6 @@ Double-click **start.bat** (Windows). First run installs packages and builds, th
 - `src/app/globals.css` – theme colors (`--accent`, `--bg`, blobs) for day and `.night`
 - `src/hooks/use-key-sound.ts` – sound playback (volume, pitch)
 - Brand name: `BRAND` in `src/components/chrome.tsx`
-- `docs/research/` – notes extracted from monkeytype.com
 
 
 ## Multiplayer race

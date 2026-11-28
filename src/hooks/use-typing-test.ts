@@ -22,7 +22,7 @@ function buildWords(config: TestConfig): string[] {
   }
 }
 
-/** monkeytype's consistency transform: maps coefficient of variation to 0-100 */
+/** consistency transform: maps the coefficient of variation of per-second wpm to 0-100 */
 function kogasa(cov: number) {
   return 100 * (1 - Math.tanh(cov + Math.pow(cov, 3) / 3 + Math.pow(cov, 5) / 5));
 }
@@ -167,7 +167,7 @@ export function useTypingTest(config: TestConfig) {
       const target = config.mode === "zen" ? null : s.words[s.index] ?? "";
 
       if (ch === " ") {
-        if (cur === "") return; // monkeytype ignores leading spaces
+        if (cur === "") return; // ignore leading spaces
         const ok = target === null || cur === target;
         if (ok) keys.current.correct++; else { keys.current.incorrect++; secondKeys.current.errors++; }
         secondKeys.current.chars++;

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Monitor, Moon, Sun, Volume2, VolumeX } from "lucide-react";
+import { Monitor, Moon, Sun, Volume2, VolumeX } from "lucide-react";
 import type { Theme } from "@/hooks/use-prefs";
 
 export const BRAND = "samyaktypes";
@@ -127,46 +127,40 @@ export function MacWindow({ title, children, onClose }: { title: string; childre
   );
 }
 
-/** Footer: shortcuts on keycaps, then the one real link */
+/** One shortcut hint: "tab + enter: Restart", with clear space between keys, plus sign and label */
+function Hint({ keys, label }: { keys: string[]; label: string }) {
+  return (
+    <span className="flex items-center gap-1.5">
+      {keys.map((k, n) => (
+        <span key={k} className="flex items-center gap-1.5">
+          {n > 0 && <span aria-hidden>+</span>}
+          <span className="keycap">{k}</span>
+        </span>
+      ))}
+      <span className="-ml-1">{label}</span>
+    </span>
+  );
+}
+
+/** Footer: shortcuts on keycaps, the site tagline, and a small credit */
 export function Footer({ dimmed, race = false }: { dimmed: boolean; race?: boolean }) {
   return (
     <footer
       className={`flex flex-wrap items-center justify-between gap-x-8 gap-y-4 text-xs text-text-3 transition-opacity duration-300 ease-out ${dimmed ? "pointer-events-none opacity-0" : ""}`}
     >
-      {race ? (
-        <div className="hidden items-center gap-2 sm:flex">
-          <span className="keycap">ctrl</span>
-          <span className="keycap">backspace</span>
-          Delete a word
-        </div>
-      ) : (
-      <div className="hidden flex-wrap items-center gap-x-6 gap-y-2 sm:flex">
-        <span className="flex items-center gap-2">
-          <span className="keycap">tab</span>
-          <span className="keycap">enter</span>
-          Restart
-        </span>
-        <span className="flex items-center gap-2">
-          <span className="keycap">esc</span>
-          Restart
-        </span>
-        <span className="flex items-center gap-2">
-          <span className="keycap">shift</span>
-          <span className="keycap">enter</span>
-          Finish zen
-        </span>
+      <div className="hidden flex-wrap items-center gap-x-8 gap-y-2 sm:flex">
+        {race ? (
+          <Hint keys={["ctrl", "backspace"]} label=": Delete a word" />
+        ) : (
+          <>
+            <Hint keys={["tab", "enter"]} label=": Restart" />
+            <Hint keys={["esc"]} label=": Restart" />
+            <Hint keys={["shift", "enter"]} label=": Finish zen" />
+          </>
+        )}
       </div>
-      )}
-      <div className="flex items-center gap-4">
-        <a
-          href="https://github.com/monkeytypegame/monkeytype"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center gap-1 rounded-md text-text-3 transition-colors duration-150 ease-out hover:text-text-1"
-        >
-          Inspired by Monkeytype
-          <ArrowUpRight size={14} strokeWidth={1.5} />
-        </a>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <span>A cozy typing test with a multiplayer car race.</span>
         <span className="font-mono">v1.1</span>
       </div>
     </footer>
