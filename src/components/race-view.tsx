@@ -44,7 +44,7 @@ function Entry({ race, prefillCode }: { race: Race; prefillCode: string }) {
       <div className="flex items-end gap-3">
         <Car color="orange" className="w-24 shrink-0" />
         <div>
-          <h1 className="text-lg font-semibold text-text-1">Race your friends</h1>
+          <h1 className="text-lg font-semibold tracking-[-0.01em] text-text-1">Race your friends</h1>
           <p className="text-sm text-text-2">Up to 4 players. Same text, first car over the line wins.</p>
         </div>
       </div>
@@ -261,8 +261,8 @@ function Room({ race, playKey }: { race: Race; playKey: (k: "key" | "space" | "b
         <RaceTrack players={players} youId={youId} racing={phase === "racing"} />
         {/* 3-2-1 lights */}
         {phase === "countdown" && remaining > -600 && (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-xl bg-card/55">
-            <span key={remaining > 0 ? Math.ceil(remaining / 1000) : "go"} className="enter font-mono text-6xl font-semibold text-accent">
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-xl glass-soft">
+            <span key={remaining > 0 ? Math.ceil(remaining / 1000) : "go"} className="materialize font-mono text-6xl font-semibold tracking-[-0.03em] text-accent">
               {remaining > 0 ? Math.ceil(remaining / 1000) : "Go"}
             </span>
           </div>

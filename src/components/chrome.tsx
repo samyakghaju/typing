@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Monitor, Moon, Sun, Volume2, VolumeX } from "lucide-react";
+import { Monitor, Moon, RefreshCw, Sun, Volume2, VolumeX } from "lucide-react";
 import type { Theme } from "@/hooks/use-prefs";
 
 export const BRAND = "samyaktypes";
@@ -58,7 +58,7 @@ export function MenuBar({
 }) {
   return (
     <div
-      className={`fixed top-0 left-0 z-50 flex h-8 w-full items-center gap-1 border-b border-hairline bg-card px-3 transition-opacity duration-300 ease-out sm:px-4 ${dimmed ? "opacity-40" : ""}`}
+      className={`fixed top-0 left-0 z-50 flex h-8 w-full items-center gap-1 glass border-b border-hairline px-3 transition-opacity duration-300 ease-out sm:px-4 ${dimmed ? "opacity-40" : ""}`}
     >
       <button type="button" onClick={onHome} className="flex h-6 items-center gap-2 rounded-md px-2 text-[13px] font-semibold transition-colors duration-150 ease-out hover:bg-raised">
         <Mark size={14} />
@@ -111,54 +111,42 @@ export function MenuBar({
 }
 
 /** macOS window: solid surface, hairline border, traffic lights */
-export function MacWindow({ title, children, onClose }: { title: string; children: React.ReactNode; onClose?: () => void }) {
+export function MacWindow({ title, children, onClose }: { title: React.ReactNode; children: React.ReactNode; onClose?: () => void }) {
   return (
-    <section className="enter overflow-hidden rounded-2xl border border-hairline bg-card shadow-[var(--shadow-float)]">
+    <section className="enter rounded-2xl border border-hairline bg-card shadow-[var(--shadow-float)]">
       <div className="relative flex h-11 items-center border-b border-hairline px-4">
         <div className="group flex gap-2">
           <button type="button" aria-label="Restart test" title="Restart test" onClick={onClose} className="h-3 w-3 rounded-full bg-[#ff5f57]" />
           <span className="h-3 w-3 rounded-full bg-[#febc2e]" />
           <span className="h-3 w-3 rounded-full bg-[#28c840]" />
         </div>
-        <div className="pointer-events-none absolute inset-x-0 text-center text-[13px] font-medium text-text-2">{title}</div>
+        <div className="pointer-events-none absolute inset-x-0 flex justify-center text-[13px] font-medium text-text-2">
+          <div className="pointer-events-auto">{title}</div>
+        </div>
       </div>
       {children}
     </section>
   );
 }
 
-/** One shortcut hint: "tab + enter: Restart", with clear space between keys, plus sign and label */
-function Hint({ keys, label }: { keys: string[]; label: string }) {
-  return (
-    <span className="flex items-center gap-1.5">
-      {keys.map((k, n) => (
-        <span key={k} className="flex items-center gap-1.5">
-          {n > 0 && <span aria-hidden>+</span>}
-          <span className="keycap">{k}</span>
-        </span>
-      ))}
-      <span className="-ml-1">{label}</span>
-    </span>
-  );
-}
-
-/** Footer: shortcuts on keycaps, the site tagline, and a small credit */
-export function Footer({ dimmed, race = false }: { dimmed: boolean; race?: boolean }) {
+/** Footer: a "New text" link, the site tagline and the version */
+export function Footer({ dimmed, race = false, onNewText }: { dimmed: boolean; race?: boolean; onNewText?: () => void }) {
   return (
     <footer
-      className={`flex flex-wrap items-center justify-between gap-x-8 gap-y-4 text-xs text-text-3 transition-opacity duration-300 ease-out ${dimmed ? "pointer-events-none opacity-0" : ""}`}
+      className={`flex flex-wrap items-center justify-between gap-x-8 gap-y-4 text-xs tracking-[0.015em] text-text-3 transition-opacity duration-300 ease-out ${dimmed ? "pointer-events-none opacity-40" : ""}`}
     >
-      <div className="hidden flex-wrap items-center gap-x-8 gap-y-2 sm:flex">
-        {race ? (
-          <Hint keys={["ctrl", "backspace"]} label=": Delete a word" />
-        ) : (
-          <>
-            <Hint keys={["tab", "enter"]} label=": Restart" />
-            <Hint keys={["esc"]} label=": Restart" />
-            <Hint keys={["shift", "enter"]} label=": Finish zen" />
-          </>
-        )}
-      </div>
+      {race ? (
+        <span className="hidden sm:block">ctrl + backspace deletes a word</span>
+      ) : (
+        <button
+          type="button"
+          onClick={onNewText}
+          className="flex items-center gap-1.5 rounded-md text-text-2 transition-colors duration-150 ease-out hover:text-text-1"
+        >
+          <RefreshCw size={13} strokeWidth={1.75} />
+          New text
+        </button>
+      )}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
         <span>A cozy typing test with a multiplayer car race.</span>
         <span className="font-mono">v1.1</span>

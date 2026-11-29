@@ -43,7 +43,7 @@ export function RaceTrack({ players, youId, racing }: { players: RacePlayer[]; y
             >
               <span
                 className={`absolute bottom-full left-1/2 mb-0.5 hidden -translate-x-1/2 rounded-md px-1.5 py-0.5 text-[11px] leading-none font-semibold whitespace-nowrap sm:block ${
-                  p.id === youId ? "bg-accent text-accent-ink" : "bg-black/70 text-white"
+                  p.id === youId ? "bg-accent text-accent-ink" : "bg-black/60 text-white backdrop-blur-sm"
                 }`}
               >
                 {p.name}

@@ -6,6 +6,7 @@ export interface TestConfig {
   words: number;
   punctuation: boolean;
   numbers: boolean;
+  customText: string; // used by "custom" (Your text)
 }
 
 export interface WpmSample {
@@ -19,7 +20,7 @@ export interface TestResult {
   wpm: number;
   raw: number;
   acc: number;
-  consistency: number;
+  steadiness: number;
   correct: number;
   incorrect: number;
   extra: number;

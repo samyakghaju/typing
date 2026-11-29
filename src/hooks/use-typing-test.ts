@@ -11,8 +11,10 @@ function buildWords(config: TestConfig): string[] {
   switch (config.mode) {
     case "words":
       return generateWords(config.words, opts);
-    case "custom":
-      return generateWords(25, opts);
+    case "custom": {
+      const own = config.customText.trim().split(/\s+/).filter(Boolean);
+      return own.length ? own : generateWords(25, opts);
+    }
     case "quote":
       return QUOTES[Math.floor(Math.random() * QUOTES.length)].split(" ");
     case "zen":
@@ -22,9 +24,9 @@ function buildWords(config: TestConfig): string[] {
   }
 }
 
-/** consistency transform: maps the coefficient of variation of per-second wpm to 0-100 */
-function kogasa(cov: number) {
-  return 100 * (1 - Math.tanh(cov + Math.pow(cov, 3) / 3 + Math.pow(cov, 5) / 5));
+/** steadiness: 100 when every second is equally fast, falling as speed swings more */
+function steadinessScore(cov: number) {
+  return Math.max(0, Math.min(100, 100 * (1 - cov)));
 }
 
 function stdDev(arr: number[]) {
@@ -120,10 +122,10 @@ export function useTypingTest(config: TestConfig) {
       }
       const raws = smp.map((x) => x.raw);
       const mean = raws.reduce((a, b) => a + b, 0) / (raws.length || 1);
-      const consistency = raws.length > 1 && mean > 0 ? kogasa(stdDev(raws) / mean) : 100;
+      const steadiness = raws.length > 1 && mean > 0 ? steadinessScore(stdDev(raws) / mean) : 100;
 
       setResult({
-        wpm, raw, acc, consistency, correct, incorrect, extra, missed,
+        wpm, raw, acc, steadiness, correct, incorrect, extra, missed,
         time: config.mode === "time" ? config.time : secs,
         samples: smp,
         config,

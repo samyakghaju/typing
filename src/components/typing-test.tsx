@@ -1,15 +1,12 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Globe, MousePointerClick, RotateCcw } from "lucide-react";
+import { Keyboard } from "lucide-react";
 import { CapsLockNotice } from "@/components/caps-lock-notice";
 import { useCapsLock } from "@/hooks/use-caps-lock";
 import type { TestConfig } from "@/types/test";
 
-/**
- * Words area. Computed styles at 1440px: font-size 32px (2rem), word margin .25em .3em,
- * 3 visible lines (wrapper 153px), unfocused: opacity .25 + blur(4px), .25s transition.
- */
+/** The text: three visible lines, a soft block marks the current letter, a thin bar shows progress. */
 export function TypingTest({
   config,
   words,
@@ -19,8 +16,8 @@ export function TypingTest({
   elapsed,
   lastKeyAt,
   focused,
+  showReadout,
   onFocusRequest,
-  onRestart,
   inputRef,
   onMobileInput,
 }: {
@@ -32,15 +29,15 @@ export function TypingTest({
   elapsed: number;
   lastKeyAt: number;
   focused: boolean;
+  showReadout: boolean;
   onFocusRequest: () => void;
-  onRestart: () => void;
   inputRef: React.RefObject<HTMLTextAreaElement | null>;
   onMobileInput: (e: React.FormEvent<HTMLTextAreaElement>) => void;
 }) {
   const caps = useCapsLock();
   const wrapperRef = useRef<HTMLDivElement>(null);
   const wordsRef = useRef<HTMLDivElement>(null);
-  const [caret, setCaret] = useState({ left: 0, top: 0 });
+  const [caret, setCaret] = useState({ left: 0, top: 0, width: 0 });
   const [offset, setOffset] = useState(0);
   const [lineH, setLineH] = useState(51);
   const [, setTick] = useState(0);
@@ -56,31 +53,38 @@ export function TypingTest({
     const active = wordEls[index];
     const first = wordEls[0];
     if (!first) {
-      setCaret({ left: 4, top: 8 });
+      setCaret({ left: 4, top: 8, width: 0 });
       return;
     }
     const cs = getComputedStyle(first);
     const lh = first.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom);
     setLineH(lh);
     if (!active) return;
-    // keep active word on line 2 once it reaches line 3
+    // the moment you reach the second line, the page rolls up so the next lines are always in view
     const rel = active.offsetTop - first.offsetTop;
     let newOffset = offset;
-    if (rel - offset >= lh * 2) newOffset = rel - lh;
-    if (rel < offset) newOffset = Math.max(0, rel - lh);
+    if (rel - offset >= lh * 0.9) newOffset = rel;
+    if (rel < offset) newOffset = Math.max(0, rel);
     if (newOffset !== offset) setOffset(newOffset);
 
     const letters = active.querySelectorAll<HTMLElement>(".letter");
     const typedLen = (inputs[index] ?? "").length;
     let left: number;
-    if (typedLen < letters.length) left = active.offsetLeft + letters[typedLen].offsetLeft;
-    else if (letters.length) {
+    let width: number;
+    const fontPx = parseFloat(getComputedStyle(wordsEl).fontSize);
+    if (typedLen < letters.length) {
+      left = active.offsetLeft + letters[typedLen].offsetLeft;
+      width = letters[typedLen].offsetWidth;
+    } else if (letters.length) {
       const last = letters[letters.length - 1];
       left = active.offsetLeft + last.offsetLeft + last.offsetWidth;
-    } else left = active.offsetLeft;
-    const fontPx = parseFloat(getComputedStyle(wordsEl).fontSize);
+      width = fontPx * 0.6; // block waiting at the end of the word
+    } else {
+      left = active.offsetLeft;
+      width = fontPx * 0.6;
+    }
     // offsetTop already reflects the #words negative margin
-    setCaret({ left: left - 1, top: active.offsetTop - fontPx * 0.1 });
+    setCaret({ left, top: active.offsetTop - fontPx * 0.1, width });
   }, [index, inputs, words, offset, zen]);
 
   // reset scroll on new test
@@ -105,33 +109,28 @@ export function TypingTest({
   }, [lastKeyAt]);
   const idle = !started || !typing;
 
-  let live: string | null = null;
+  // No bar, no ticking number while you type: pressure makes people tense and slower.
+  // A small, quiet readout appears only if you move the mouse and want to look.
+  let label = "";
   if (started) {
-    if (config.mode === "time") live = String(Math.max(0, Math.ceil(config.time - elapsed)));
-    else if (zen) live = String(index);
-    else live = `${index}/${words.length}`;
+    if (config.mode === "time") label = `${Math.max(0, Math.ceil(config.time - elapsed))}s left`;
+    else if (zen) label = `${index} ${index === 1 ? "word" : "words"}`;
+    else label = `${index} of ${words.length} words`;
   }
 
   return (
     <div id="typingTest" className="relative flex flex-col text-[24px] leading-[1.25] sm:text-[28px] lg:text-[32px]">
-      {/* language / live counter row — same slot, swaps on start */}
-      <div className="relative flex h-9 items-center justify-center">
-        {caps && <CapsLockNotice className="absolute left-1/2 -translate-x-1/2" />}
-        <div className={`flex justify-center transition-opacity duration-300 ease-out ${started || caps ? "pointer-events-none opacity-0" : ""}`}>
-          <span className="flex h-8 items-center gap-2 px-3 text-[13px] text-text-2">
-            <Globe size={16} strokeWidth={1.5} className="text-text-3" />
-            English
-          </span>
-        </div>
-        {live !== null && (
-          <div className="fade absolute bottom-0 left-[0.3em] font-mono text-[20px] leading-6 font-medium text-accent tabular-nums">{live}</div>
-        )}
-      </div>
+      {/* quiet slot: only the Caps Lock reminder lives here, so nothing jumps */}
+      <div className="relative flex h-9 items-center justify-center">{caps && <CapsLockNotice />}</div>
 
       <div
         ref={wrapperRef}
         className="relative overflow-hidden"
-        style={{ height: lineH * 3 }}
+        style={{
+          height: lineH * 3,
+          WebkitMaskImage: "linear-gradient(to bottom, #000 55%, rgba(0,0,0,0.35) 100%)",
+          maskImage: "linear-gradient(to bottom, #000 55%, rgba(0,0,0,0.35) 100%)",
+        }}
         onClick={onFocusRequest}
       >
         <textarea
@@ -145,10 +144,10 @@ export function TypingTest({
           className="pointer-events-none absolute top-0 left-0 -z-10 h-[1em] w-0 resize-none opacity-0 outline-none"
         />
         {!focused && (
-          <div className="fade pointer-events-none absolute inset-0 z-50 flex items-center justify-center">
-            <span className="flex h-10 items-center gap-2 rounded-[10px] border border-hairline bg-card px-4 text-[13px] text-text-1 shadow-[var(--shadow-float)]">
-              <MousePointerClick size={16} strokeWidth={1.5} className="text-text-3" />
-              Click or press any key to focus
+          <div className="pointer-events-none absolute inset-0 z-50 flex items-center justify-center">
+            <span className="materialize glass flex h-10 items-center gap-2 rounded-[10px] border border-hairline px-4 text-[13px] text-text-1 shadow-[var(--shadow-float)]">
+              <Keyboard size={16} strokeWidth={1.5} className="text-text-3" />
+              Press any key to start
             </span>
           </div>
         )}
@@ -156,7 +155,7 @@ export function TypingTest({
           <div
             id="caret"
             className={idle ? "flashing" : ""}
-            style={{ transform: `translate(${caret.left}px, ${caret.top}px)`, opacity: focused ? undefined : 0 }}
+            style={{ transform: `translate(${caret.left}px, ${caret.top}px)`, width: caret.width, opacity: focused ? undefined : 0 }}
           />
           <div
             id="words"
@@ -197,16 +196,9 @@ export function TypingTest({
         </div>
       </div>
 
-      <button
-        type="button"
-        aria-label="Restart test"
-        title="Restart test"
-        onClick={onRestart}
-        className="mx-auto mt-6 flex h-9 items-center gap-2 rounded-lg border border-b-2 border-[var(--keycap-edge)] bg-card px-3 text-[13px] text-text-2 transition-[color,background-color,transform] duration-150 ease-out hover:bg-raised hover:text-text-1 active:translate-y-px"
-      >
-        <RotateCcw size={16} strokeWidth={1.5} />
-        <span className="font-mono text-[11px] text-text-3">esc</span>
-      </button>
+      <div className={`mt-4 h-5 text-center font-mono text-xs tracking-[0.02em] text-text-3 transition-opacity duration-500 ease-out ${showReadout ? "opacity-70" : "opacity-0"}`} aria-hidden>
+        {label}
+      </div>
     </div>
   );
 }

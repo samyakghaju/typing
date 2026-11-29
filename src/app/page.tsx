@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Footer, MacWindow, MenuBar } from "@/components/chrome";
-import { ConfigBar } from "@/components/config-bar";
+import { ConfigBar, sessionLabel } from "@/components/config-bar";
 import { useKeySound } from "@/hooks/use-key-sound";
 import { usePrefs } from "@/hooks/use-prefs";
 import { TypingTest } from "@/components/typing-test";
@@ -10,7 +10,7 @@ import { Results } from "@/components/results";
 import { useTypingTest } from "@/hooks/use-typing-test";
 import type { TestConfig } from "@/types/test";
 
-const DEFAULT_CONFIG: TestConfig = { mode: "time", time: 30, words: 25, punctuation: false, numbers: false };
+const DEFAULT_CONFIG: TestConfig = { mode: "time", time: 45, words: 40, punctuation: false, numbers: false, customText: "" };
 
 export default function Home() {
   const [config, setConfig] = useState<TestConfig>(DEFAULT_CONFIG);
@@ -18,7 +18,6 @@ export default function Home() {
   const playKey = useKeySound(prefs.sound);
   const [focused, setFocused] = useState(true);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const tabPressed = useRef(false);
   const test = useTypingTest(config);
   const { result, startedAt, typeChar, backspace, reset, finishZen } = test;
 
@@ -37,29 +36,26 @@ export default function Home() {
     [reset, focusInput],
   );
 
-  // global keyboard handling (tab+enter / esc restart, shift+enter finishes zen)
+  // global keyboard handling: esc = restart this text, tab = new text, enter = next test, ctrl+enter = end Flow
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      const inOtherField = !!t && t !== inputRef.current && (t.tagName === "TEXTAREA" || t.tagName === "INPUT");
+      if (inOtherField) return; // typing in the "Your text" box shouldn't touch the test
       if (e.key === "Tab") {
         e.preventDefault();
-        tabPressed.current = true;
-        window.setTimeout(() => (tabPressed.current = false), 1000);
-        return;
-      }
-      if (e.key === "Enter" && tabPressed.current) {
-        e.preventDefault();
-        tabPressed.current = false;
         restart();
         return;
       }
       if (e.key === "Escape") {
         e.preventDefault();
-        restart();
+        restart(true);
         return;
       }
-      if (e.key === "Enter" && e.shiftKey) {
+      if (e.key === "Enter") {
         e.preventDefault();
-        finishZen();
+        if (e.ctrlKey || e.metaKey) finishZen();
+        else if (result || !startedAt) restart();
         return;
       }
       if (result) return;
@@ -84,7 +80,7 @@ export default function Home() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [result, typeChar, backspace, restart, finishZen, focusInput, playKey]);
+  }, [result, startedAt, typeChar, backspace, restart, finishZen, focusInput, playKey]);
 
   // track focus of the hidden input (blur => "Click here or press any key to focus")
   useEffect(() => {
@@ -136,17 +132,7 @@ export default function Home() {
     }
   }, [result]);
 
-  const title = result
-    ? "Results"
-    : config.mode === "time"
-      ? `${config.time} seconds`
-      : config.mode === "words"
-        ? `${config.words} words`
-        : config.mode === "zen"
-          ? "Zen"
-          : config.mode === "quote"
-            ? "Quote"
-            : "Custom";
+  const title = result ? "Results" : sessionLabel(config);
 
   return (
     <>
@@ -164,7 +150,7 @@ export default function Home() {
             {result ? (
               <Results result={result} previousWpm={previousWpm} onNext={() => restart()} onRepeat={() => restart(true)} />
             ) : (
-              <div className="flex flex-col gap-8 px-4 pt-6 pb-8 sm:px-8">
+              <div className="flex flex-col gap-6 px-4 pt-6 pb-6 sm:px-8">
                 <ConfigBar config={config} onChange={(c) => setConfig((p) => ({ ...p, ...c }))} dimmed={dimmed} />
                 <TypingTest
                   config={config}
@@ -175,16 +161,19 @@ export default function Home() {
                   elapsed={test.elapsed}
                   lastKeyAt={test.lastKeyAt}
                   focused={focused}
+                  showReadout={!!startedAt && (config.mode === "time" || !dimmed)}
                   onFocusRequest={focusInput}
-                  onRestart={() => restart()}
                   inputRef={inputRef}
                   onMobileInput={onMobileInput}
                 />
+                <p className={`text-center font-mono text-xs tracking-[0.02em] text-text-3 transition-opacity duration-300 ease-out ${dimmed ? "opacity-40" : ""}`}>
+                  esc restart · tab new text · enter next test{config.mode === "zen" ? " · ctrl+enter finish" : ""}
+                </p>
               </div>
             )}
           </MacWindow>
         </main>
-        <Footer dimmed={dimmed} />
+        <Footer dimmed={dimmed} onNewText={() => restart()} />
       </div>
     </>
   );
